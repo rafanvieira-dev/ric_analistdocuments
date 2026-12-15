@@ -1,56 +1,41 @@
-# Sistema RiC — descrição e análise arquivística
+# Omeka S · Ambiente de treinamento
 
-Aplicação web de apoio à identificação de entidades, revisão de evidências, construção de relações e preparação de descrições arquivísticas. A interface principal está em `static/` e utiliza Firebase Authentication e Cloud Firestore para autenticação e sincronização seletiva.
+Repositório reformulado para funcionar exclusivamente como simulador didático de operações do Omeka S, orientado pelo Manual do Usuário do Omeka S e pela Cartilha LABOGAD — Descrição arquivística do Acervo Estácio 100 Anos (versão de 08/12/2026).
 
-## Estado funcional atual
+## Princípio de isolamento
 
-- Autenticação administrativa por Firebase Authentication e perfil `users/{uid}` no Firestore.
-- Consulta pública de entidades e relações publicadas.
-- Importação de DOCX e PDF pesquisável.
-- OCR no navegador para imagens (JPG, PNG, WEBP) e TIFF; TIFF também gera PDF pesquisável.
-- Extração lexical de candidatos a entidades. A identificação não é semântica e exige validação humana.
-- Revisão de menções, consolidação por nome normalizado e tipo, fontes e evidências.
-- Cadastro e validação de relações; grafo interativo com D3.js.
-- Formulários de descrição geral, LABOGAD e RiC-CM 1.0; exportação da tabela RiC-CM em PDF.
-- Preparação de rascunhos Omeka S e exportação em JSON. **Não há integração de gravação com a API do Omeka S nesta versão.**
-- Exportação e restauração de backup JSON.
-- Instalação como PWA.
+- A interface não carrega o antigo Sistema RiC.
+- Não há Firebase Authentication, Firestore, API do Omeka S ou conexão com acervo de produção.
+- Os dados são fictícios e ficam no armazenamento local do navegador, sob a chave `omeka_s_training_v1`.
+- O botão de reinicialização (a implementar na interface) deverá apagar somente essa chave.
+- O histórico antigo permanece no Git e só deve ser recuperado mediante solicitação expressa do usuário nesta conversa.
 
-## Armazenamento e sincronização
+## Estrutura didática inicial
 
-O espaço de trabalho local é guardado no `localStorage` do navegador. Textos completos de fontes, menções pendentes, notas, descrições e rascunhos Omeka permanecem locais. O Firestore sincroniza entidades, relações e fontes validadas, além das coleções públicas. Portanto, **a sincronização ainda não é integral entre dispositivos**. Faça exportações de backup antes de operações de manutenção ou limpeza.
+- Painel administrativo
+- Sites
+- Itens
+- Mídias (cadastro de metadados simulado; não envia arquivos)
+- Conjuntos de itens
+- Vocabulários
+- Modelos de recurso
+- Usuários e perfis simulados
+- Módulos (estado de instalação simulado)
+- Tarefas
+- Configurações
+- Assets
+- Exercícios LABOGAD
 
-A base de conhecimento em `static/knowledge.html` armazena os documentos importados no navegador. O módulo Python (`app.py` e `knowledge_base.py`) é uma implementação local/legada separada, com armazenamento em `data/workspace.json`; suas rotas não são a persistência da interface Firebase principal.
+## Base metodológica
 
-## Executar a implementação Python local/legada
+Os modelos e campos iniciais seguem a tabela da Cartilha LABOGAD, seção 4, e as regras da seção 5. A cartilha define níveis de preenchimento próprios do projeto; eles não devem ser apresentados como exigências universais do RiC ou do Omeka S.
 
-- Python 3.9 ou superior.
-- Instale as dependências: `python -m pip install -r requirements.txt`.
-- Windows: execute `iniciar_windows.bat`.
-- Linux/macOS: `chmod +x iniciar_linux_mac.sh && ./iniciar_linux_mac.sh`.
-- Acesse `http://127.0.0.1:8765`.
+A Sinopse do Carnaval 2027 é usada como exercício. Informações marcadas na cartilha como “a confirmar” ou “a validar” devem permanecer sinalizadas.
 
-Essa execução local não substitui a configuração Firebase usada pela aplicação web publicada.
+## Limitações desta primeira etapa
 
-## Regras de segurança do Firestore
+Esta é uma primeira fundação navegável, não uma reprodução integral de todas as funcionalidades do Omeka S. Algumas áreas ainda são representações didáticas e serão ampliadas em etapas posteriores: gestão de páginas e navegação dos sites, upload real de mídias, configuração completa de vocabulários, tarefas assíncronas, configurações avançadas, assets e integração funcional dos módulos.
 
-O arquivo `firestore.rules` contém uma política de referência para permitir leitura e escrita das coleções internas somente a administradores ativos, manter as coleções públicas legíveis e restringir a gestão de perfis. **Adicionar o arquivo ao GitHub não publica as regras no Firebase.** Revise o conteúdo e aplique-o ao projeto Firebase correto antes de considerar a proteção ativa:
+## Execução
 
-```bash
-firebase deploy --only firestore:rules --project sistema-ric-estacio
-```
-
-O primeiro perfil administrativo deve ser provisionado de forma segura no documento `users/{uid}` correspondente ao UID do Firebase Authentication. Não habilite regras permissivas como `allow read, write: if true`.
-
-## Limitações conhecidas e próximos passos
-
-1. A extração de entidades é baseada em listas e expressões; pode omitir nomes desconhecidos e gerar falsos positivos.
-2. A consolidação automática usa nome normalizado + tipo, inclusive ao carregar registros locais e remotos. Homônimos podem exigir decisão humana; não trate a correspondência lexical como prova de identidade. A reconciliação evita duplicatas na sessão, mas não exclui documentos remotos antigos automaticamente.
-3. Descrições, notas e rascunhos Omeka ainda precisam de persistência remota para uso confiável em vários dispositivos.
-4. A integração Omeka S precisa de endpoint, credenciais, mapeamento de vocabulários e envio de mídias.
-5. A base de conhecimento usa busca lexical, não busca semântica nem análise historiográfica.
-6. Recomenda-se criar testes automatizados, backup versionado, trilha de auditoria e rotina de reconciliação de dados antes de uso institucional.
-
-## Privacidade
-
-O OCR e a extração no navegador processam os arquivos localmente. Não envie documentos sigilosos para ambientes compartilhados sem avaliar as políticas de acesso, retenção, backup e proteção de dados do projeto Firebase.
+Aplicação estática: publique o conteúdo de `static/` no serviço de hospedagem utilizado pelo projeto. Não é necessário iniciar servidor Python nem configurar Firebase para o simulador.
