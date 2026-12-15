@@ -101,8 +101,85 @@ async function printItemSheet(itemId){
  win.document.open();win.document.write(html);win.document.close();
 }
 function bindRows(){document.querySelectorAll('[data-print]').forEach(b=>b.onclick=()=>printItemSheet(Number(b.dataset.print)));document.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.edit.split(':');showForm(({items:'item',templates:'template',sets:'set',sites:'site',users:'user',vocabularies:'vocab'})[k],db[k].find(x=>x.id==id))});document.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.del.split(':');remove(k,+id)})}
+
+async function loadScriptOnce(src,id){if(document.getElementById(id))return;await new Promise((resolve,reject)=>{const s=document.createElement('script');s.id=id;s.src=src;s.onload=resolve;s.onerror=()=>reject(new Error('Não foi possível carregar a biblioteca '+id));document.head.appendChild(s)})}
+async function bindDocumentAnalysis(){
+ const input=$('#analysisPdf'),button=$('#runAnalysis'),status=$('#analysisStatus'),results=$('#analysisResults');
+ if(!input||!button)return;
+ let chosen=null,analysis=null;
+ input.onchange=()=>{chosen=input.files?.[0]||null;button.disabled=!chosen;status.textContent=chosen?chosen.name+' · '+formatBytes(chosen.size):'Aguardando arquivo.';results.innerHTML='';analysis=null};
+ button.onclick=async()=>{
+  if(!chosen)return;
+  button.disabled=true;status.textContent='Preparando leitura do PDF…';results.innerHTML='';
+  try{
+   await loadScriptOnce('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js','labogad-pdfjs');
+   const pdfjs=window.pdfjsLib;if(!pdfjs)throw new Error('PDF.js não foi inicializado.');
+   pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+   const bytes=await chosen.arrayBuffer(),pdf=await pdfjs.getDocument({data:bytes}).promise;
+   const pages=[];let totalChars=0;
+   for(let n=1;n<=pdf.numPages;n++){
+    status.textContent='Extraindo texto da página '+n+' de '+pdf.numPages+'…';
+    const p=await pdf.getPage(n),content=await p.getTextContent();
+    const text=content.items.map(x=>x.str||'').join(' ').replace(/\s+/g,' ').trim();
+    pages.push({page:n,text});totalChars+=text.length;
+   }
+   if(totalChars<80){
+    status.textContent='Pouco texto encontrado. Iniciando OCR local…';
+    await loadScriptOnce('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js','labogad-tesseract');
+    if(!window.Tesseract)throw new Error('Tesseract.js não foi inicializado.');
+    const worker=await window.Tesseract.createWorker('por+eng',1,{logger:m=>{if(m.status)status.textContent='OCR: '+m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});
+    try{
+     for(let n=1;n<=pdf.numPages;n++){
+      status.textContent='OCR local da página '+n+' de '+pdf.numPages+'…';
+      const p=await pdf.getPage(n),viewport=p.getViewport({scale:1.6}),canvas=document.createElement('canvas');
+      canvas.width=viewport.width;canvas.height=viewport.height;
+      await p.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+      const out=await worker.recognize(canvas);pages[n-1].text=out.data.text||'';canvas.width=canvas.height=1;
+     }
+    }finally{await worker.terminate()}
+   }
+   const full=pages.map(p=>p.text).join('\n').trim();
+   if(!full)throw new Error('Não foi possível extrair texto. Verifique se o PDF está legível.');
+   analysis=classifyDocument(full,pages,chosen.name);
+   const escapedText=esc(full.slice(0,12000));
+   results.innerHTML='<div class="panel analysis-results"><div class="analysis-result-head"><div><h3>2. Resultado da leitura</h3><p class="sub">'+pdf.numPages+' página(s) · '+(totalChars>=80?'texto extraído do PDF':'OCR executado no navegador')+'</p></div><span class="tag gold">Sugestão, não decisão</span></div><div class="analysis-grid"><div><small>Classe sugerida</small><b>'+esc(analysis.template)+'</b><span>'+esc(analysis.classUri)+'</span></div><div><small>Confiança heurística</small><b>'+analysis.confidence+'%</b><span>Baseada em palavras-chave e padrões</span></div></div><p><b>Justificativa:</b> '+esc(analysis.reason)+'</p><p><b>Possíveis alternativas:</b> '+esc(analysis.alternatives.join(', ')||'Nenhuma identificada')+'</p><div class="analysis-fields"><h4>Elementos identificados</h4>'+analysis.candidates.map(x=>'<div class="analysis-field"><span>'+esc(x.label)+'</span><b>'+esc(x.value)+'</b><small>Página(s): '+esc(x.pages.join(', ')||'Não identificada')+'</small></div>').join('')+'</div><div class="field"><label for="analysisTitle">Título para o cadastro</label><input id="analysisTitle" value="'+esc(analysis.values['rico:title']||'')+'"></div><div class="field"><label for="analysisScope">Resumo / âmbito e conteúdo sugerido</label><textarea id="analysisScope">'+esc(analysis.values['rico:scopeAndContent']||'')+'</textarea><small>Texto extraído ou resumo mecânico inicial; revise antes de utilizar.</small></div><details><summary>Visualizar texto extraído</summary><pre class="analysis-text">'+escapedText+'</pre></details><div class="actions analysis-actions"><button class="btn primary" id="useAnalysis">Revisar no formulário de Item</button><button class="btn" id="downloadText">Baixar texto extraído (.txt)</button></div></div>';
+   $('#useAnalysis').onclick=()=>{const values={...analysis.values,'rico:title':$('#analysisTitle').value.trim(),'rico:scopeAndContent':$('#analysisScope').value.trim()};showForm('item',{template:analysis.template,values,visibility:'Privado'})};
+   $('#downloadText').onclick=()=>{const blob=new Blob([full],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=chosen.name.replace(/\.pdf$/i,'')+'.txt';a.click();URL.revokeObjectURL(url)};
+   status.textContent='Análise concluída. Revise as sugestões antes de transferir.';
+  }catch(err){status.textContent='Falha na análise.';results.innerHTML='<div class="notice"><strong>Não foi possível concluir a leitura</strong>'+esc(err.message||String(err))+'</div>'}
+  finally{button.disabled=!chosen}
+ };
+}
+function classifyDocument(text,pages,filename){
+ const norm=text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const rules=[
+  {name:'Record',uri:'rico:Record',terms:['documento','oficio','memorando','carta','relatorio','ata','edital','jornal','materia','sinopse','cartaz','fotografia','correspondencia'],why:'O texto apresenta indícios de conteúdo documental ou de registro de atividade.'},
+  {name:'Event',uri:'rico:Event',terms:['carnaval','desfile','festival','inauguracao','apresentacao','evento','cerimonia'],why:'Foram encontrados termos que podem indicar um acontecimento.'},
+  {name:'Person',uri:'rico:Person',terms:['nascido','nascida','falecido','biografia','entrevistado','entrevistada'],why:'Foram encontrados marcadores biográficos ou de identificação de pessoa.'},
+  {name:'CorporateBody',uri:'rico:CorporateBody',terms:['associacao','escola de samba','instituicao','empresa','organizacao','fundacao'],why:'Foram encontrados termos que podem indicar uma organização.'},
+  {name:'Place',uri:'rico:Place',terms:['bairro','municipio','cidade','rua','praca','endereco','localizado em'],why:'Foram encontrados termos que podem indicar um lugar.'},
+  {name:'Activity',uri:'rico:Activity',terms:['producao','organizacao','gestao','atividade','construcao','restauracao'],why:'Foram encontrados termos que podem indicar uma atividade.'}
+ ];
+ const scored=rules.map(r=>({...r,score:r.terms.reduce((n,t)=>n+(norm.includes(t)?1:0),0)})).sort((a,b)=>b.score-a.score);
+ const best=scored[0].score?scored[0]:scored.find(x=>x.name==='Record');
+ const confidence=Math.min(92,Math.round(35+best.score*12));
+ const candidates=[];
+ const add=(label,value,rx)=>{const m=[...text.matchAll(rx)].slice(0,5);if(m.length)candidates.push({label,value:m.map(x=>x[0]).join('; '),pages:[...new Set(m.map(x=>{const pos=x.index||0,part=text.slice(0,pos);return (part.match(/\n/g)||[]).length+1}))]})};
+ const titleLine=text.split(/\n+/).map(x=>x.trim()).find(x=>x.length>8&&x.length<180);
+ if(titleLine)candidates.push({label:'Possível título',value:titleLine,pages:[1]});
+ add('Datas', '', /\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/g);
+ add('Códigos / identificadores','',/\b[A-Z]{1,5}[-/][A-Z0-9-]{3,}\b/g);
+ const date=(text.match(/\b\d{1,2}[\/.-]\d{1,2}[\/.-]\d{2,4}\b/)||[])[0];
+ const title=titleLine||filename.replace(/\.pdf$/i,'');
+ const snippet=text.replace(/\s+/g,' ').slice(0,900);
+ return {template:best.name,classUri:best.uri,confidence,reason:best.why,alternatives:scored.filter(x=>x.name!==best.name&&x.score>0).slice(0,2).map(x=>x.name),candidates,values:{'rico:title':title,'rico:scopeAndContent':snippet,'rico:creationDate':date||''}};
+}
 function render(){const v=$('#view');let html='';
-if(page==='dashboard'){title('Painel administrativo');html='<div class="page-intro"><div><h2>Bem-vindo ao Omeka S</h2><p>Este ambiente reproduz operações administrativas para prática, sem conexão com repositório de produção.</p></div><span class="tag green">Dados isolados</span></div><div class="grid cards">'+metric('ITENS',db.items.length,'Recursos descritos')+metric('MÍDIAS',db.media.length,'Arquivos simulados')+metric('CONJUNTOS DE ITENS',db.sets.length,'Agrupamentos de publicação')+metric('MODELOS DE RECURSO',db.templates.length,'Modelos de descrição')+'</div><div class="grid two" style="margin-top:14px"><div class="panel"><h3>Gerenciar recursos</h3><p class="sub">Acesso rápido às áreas principais.</p><div class="list">'+[['items','Itens','Criar e descrever recursos'],['sets','Conjuntos de itens','Agrupar itens para publicação'],['vocabularies','Vocabulários','Consultar termos controlados'],['templates','Modelos de recurso','Definir campos e classes']].map(x=>'<div class="list-row"><div class="resource-icon">▧</div><div class="grow"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><button class="btn small" data-go="'+x[0]+'">Abrir</button></div>').join('')+'</div></div><div class="panel"><h3>Gerenciar sites</h3><p class="sub">Sites independentes podem compartilhar os mesmos recursos.</p>'+db.sites.map(s=>'<div class="list-row"><div class="resource-icon">▣</div><div class="grow"><b>'+esc(s.title)+'</b><small>/s/'+esc(s.slug)+'</small></div><button class="btn small" data-go="sites">Administrar</button></div>').join('')+'</div></div><div class="notice"><strong>Importante · ambiente de treinamento</strong>Os registros ficam apenas no armazenamento local deste navegador. Não existe sincronização com Firebase, API do Omeka S ou acervo real. O botão “Reiniciar treinamento” apaga somente os dados desta simulação.</div>'}
+if(page==='analysis'){title('Análise documental');html=intro('Análise documental','Leitura e identificação assistida por regras locais. Nenhum serviço de IA é utilizado.')+
+'<div class="notice"><strong>Privacidade e limites</strong>O PDF é processado no navegador. A extração de texto e o OCR usam bibliotecas carregadas no momento da análise; o conteúdo não é enviado a um serviço de IA. A classificação é heurística e precisa de validação humana.</div>'+
+'<div class="panel analysis-panel"><h3>1. Envie um documento PDF</h3><p class="sub">PDF pesquisável ou digitalizado. Para OCR, selecione páginas escaneadas quando solicitado.</p><div class="field"><label for="analysisPdf">Arquivo PDF</label><input type="file" id="analysisPdf" accept="application/pdf,.pdf"><small>O processamento ocorre nesta aba. Arquivos grandes podem exigir mais memória do dispositivo.</small></div><div class="actions"><button class="btn primary" id="runAnalysis" disabled>Analisar documento</button><span id="analysisStatus" class="analysis-status">Aguardando arquivo.</span></div></div><div id="analysisResults"></div>';
+}
+else if(page==='dashboard'){title('Painel administrativo');html='<div class="page-intro"><div><h2>Bem-vindo ao Omeka S</h2><p>Este ambiente reproduz operações administrativas para prática, sem conexão com repositório de produção.</p></div><span class="tag green">Dados isolados</span></div><div class="grid cards">'+metric('ITENS',db.items.length,'Recursos descritos')+metric('MÍDIAS',db.media.length,'Arquivos simulados')+metric('CONJUNTOS DE ITENS',db.sets.length,'Agrupamentos de publicação')+metric('MODELOS DE RECURSO',db.templates.length,'Modelos de descrição')+'</div><div class="grid two" style="margin-top:14px"><div class="panel"><h3>Gerenciar recursos</h3><p class="sub">Acesso rápido às áreas principais.</p><div class="list">'+[['items','Itens','Criar e descrever recursos'],['sets','Conjuntos de itens','Agrupar itens para publicação'],['vocabularies','Vocabulários','Consultar termos controlados'],['templates','Modelos de recurso','Definir campos e classes']].map(x=>'<div class="list-row"><div class="resource-icon">▧</div><div class="grow"><b>'+x[1]+'</b><small>'+x[2]+'</small></div><button class="btn small" data-go="'+x[0]+'">Abrir</button></div>').join('')+'</div></div><div class="panel"><h3>Gerenciar sites</h3><p class="sub">Sites independentes podem compartilhar os mesmos recursos.</p>'+db.sites.map(s=>'<div class="list-row"><div class="resource-icon">▣</div><div class="grow"><b>'+esc(s.title)+'</b><small>/s/'+esc(s.slug)+'</small></div><button class="btn small" data-go="sites">Administrar</button></div>').join('')+'</div></div><div class="notice"><strong>Importante · ambiente de treinamento</strong>Os registros ficam apenas no armazenamento local deste navegador. Não existe sincronização com Firebase, API do Omeka S ou acervo real. O botão “Reiniciar treinamento” apaga somente os dados desta simulação.</div>'}
 if(page==='items'){title('Itens');html=intro('Itens','Gerencie os recursos descritivos da instalação simulada.',true,'Adicionar item')+'<div class="toolbar"><input id="filter" placeholder="Pesquisar título ou identificador"><span class="count">'+db.items.length+' itens</span></div>'+table(['Título','Modelo','Classe','Código','Visibilidade','Ações'],listRows('items',x=>['<strong>'+esc(x.title)+'</strong>','<span class="tag">'+esc(x.template)+'</span>',esc(x.cls),esc(x.identifier),'<span class="tag '+(x.visibility==='Público'?'green':'gold')+'">'+x.visibility+'</span>']))}
 if(page==='media'){title('Mídias');html=intro('Mídias','Representações digitais anexadas aos itens. Os arquivos são mantidos no armazenamento local deste navegador.')+'<div class="notice"><strong>Armazenamento local</strong>Os arquivos não são enviados a um servidor nem sincronizados com outros dispositivos. Limpar os dados do navegador pode apagá-los.</div>'+table(['Arquivo','Formato','Tamanho','Item relacionado','Data'],db.media.map(m=>'<tr><td><strong>'+esc(m.name||m.identifier)+'</strong></td><td>'+esc(m.type||m.extent||'—')+'</td><td>'+formatBytes(m.size||0)+'</td><td>'+esc(m.itemTitle||'Sem item relacionado')+'</td><td>'+esc(m.created||m.date||'—')+'</td></tr>').join(''))}
 if(page==='sets'){title('Conjuntos de itens');html=intro('Conjuntos de itens','Agrupamentos usados para organizar e publicar itens em sites.',true,'Adicionar conjunto')+table(['Título','Descrição','Itens','Ações'],listRows('sets',x=>['<strong>'+esc(x.title)+'</strong>',esc(x.description),db.items.filter(i=>(i.sets||[]).includes(x.id)).length]))}
@@ -116,6 +193,7 @@ if(page==='settings'){title('Configurações');html=intro('Configurações','Pre
 if(page==='assets'){title('Assets');html=intro('Assets','Arquivos usados pela interface dos sites, como logotipos, banners e imagens de tema.')+'<div class="empty"><b>Nenhum asset adicionado</b>O cadastro de assets será ampliado em uma próxima etapa.</div>'}
 if(page==='exercises'){title('Exercícios LABOGAD');html=intro('Exercícios de treinamento','Pratique o fluxo de descrição usando a Sinopse do enredo do Carnaval 2027.')+'<div class="notice"><strong>Caso de treinamento</strong>Os dados da Sinopse incluem pontos que a cartilha marca como “a confirmar” ou “a validar”. Não trate hipóteses como fatos comprovados.</div>'+[['01 · Escolha do recurso','Identifique por que a Sinopse é um Documento (rico:Record), e não um conjunto documental.'],['02 · Preenchimento do Documento','Preencha título, código MS-E100-0001, espécie, âmbito e conteúdo, produção, extensão e conjunto.'],['03 · Representação digital','Diferencie os metadados do conteúdo daqueles referentes ao arquivo PDF.'],['04 · Entidades relacionadas','Pesquise antes de criar Pessoas, Organizações, Eventos, Atividades, Locais e Conjuntos.'],['05 · Controle de qualidade','Revise fontes, incertezas, proveniência, direitos e condições de acesso antes de publicar.']].map((x,i)=>'<div class="exercise"><h3>'+x[0]+'</h3><p>'+x[1]+'</p><label class="check-row"><input type="checkbox" data-exercise="'+i+'" '+(db.exerciseDone.includes(i)?'checked':'')+'> Marcar etapa como concluída</label></div>').join('')}
 v.innerHTML=html;
+if(page==='analysis')bindDocumentAnalysis();
 const act=$('#primaryAction');if(act)act.onclick=()=>{if(page==='items')showForm('item');if(page==='templates')showForm('template');if(page==='sets')showForm('set');if(page==='sites')showForm('site');if(page==='users')showForm('user');if(page==='vocabularies')showForm('vocab')};
 bindRows();
 document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
