@@ -34,6 +34,12 @@ const relationTargets={
 'rico:documents':['Person','Group / Family','CorporateBody','Event','Activity','Place','Concept / Thing'],
 'rico:isAssociatedWithPlace':['Place'],
 'rico:hasOrHadDigitalInstantiation':['Instantiation'],
+'rico:hasCreationDate':['Date'],
+'rico:date':['Date'],
+'rico:birthDate':['Date'],
+'rico:deathDate':['Date'],
+'rico:beginningDate':['Date'],
+'rico:endDate':['Date'],
 'rico:hasOrHadAnalogueInstantiation':['Instantiation'],
 'rico:isCopyOf':['Record','RecordPart'],
 'rico:isOrWasConstituentOf':['Record','RecordPart','RecordSet'],
@@ -90,6 +96,8 @@ function refreshRelationField(box,property){
 }
 function bindRelationFields(root){
  root.querySelectorAll('[data-relation-field]').forEach(box=>{
+  const removeSelected=btn=>{const hidden=box.querySelector('input[type=hidden]'),next=getRelationList(hidden.value).filter(x=>String(x.id)!==String(btn.dataset.relationRemove));hidden.value=JSON.stringify(next);btn.closest('.relation-chip').remove();if(!next.length)box.querySelector('.relation-selected').innerHTML='<small class="relation-empty">Nenhum recurso relacionado.</small>'};
+  box.querySelectorAll('[data-relation-remove]').forEach(btn=>btn.onclick=()=>removeSelected(btn));
   const property=box.dataset.relationField,hidden=box.querySelector('input[type=hidden]'),search=box.querySelector('.relation-search');
   box.querySelector('[data-relation-add]').onclick=()=>{const picker=box.querySelector('.relation-picker');picker.hidden=!picker.hidden;if(!picker.hidden)refreshRelationField(box,property)};
   search.oninput=()=>refreshRelationField(box,property);
@@ -100,7 +108,7 @@ function bindRelationFields(root){
    list=cb.checked?[...list.filter(x=>String(x.id)!==String(item.id)),{id:item.id,title:item.title,template:item.template,cls:item.cls}]:list.filter(x=>String(x.id)!==String(item.id));
    hidden.value=JSON.stringify(list);
    box.querySelector('.relation-selected').innerHTML=list.length?list.map(x=>'<span class="relation-chip">'+esc(x.title)+' <small>'+esc(x.template)+'</small> <button type="button" data-relation-remove="'+x.id+'" aria-label="Remover relação">×</button></span>').join(''):'<small class="relation-empty">Nenhum recurso relacionado.</small>';
-   box.querySelectorAll('[data-relation-remove]').forEach(btn=>btn.onclick=()=>{const next=getRelationList(hidden.value).filter(x=>String(x.id)!==String(btn.dataset.relationRemove));hidden.value=JSON.stringify(next);btn.closest('.relation-chip').remove();if(!next.length)box.querySelector('.relation-selected').innerHTML='<small class="relation-empty">Nenhum recurso relacionado.</small>'});
+   box.querySelectorAll('[data-relation-remove]').forEach(btn=>btn.onclick=()=>removeSelected(btn));
   };
  });
 }
