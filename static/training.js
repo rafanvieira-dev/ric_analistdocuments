@@ -19,6 +19,92 @@ const propLabels={
 'rico:title':'Title','rico:name':'Name','rico:identifier':'Identifier','rico:hasDocumentaryFormType':'has documentary form type','rico:hasContentOfType':'has content of type','rico:hasRecordState':'has record state','rico:classification':'classification','rico:hasOrHadLegalStatus':'has or had legal status','rico:scopeAndContent':'scope and content','rico:structure':'structure','rico:generalDescription':'general description','rico:hasOrHadSubject':'has or had subject','rico:hasOrHadMainSubject':'has or had main subject','rico:hasContentWhichRepresents':'has content which represents','rico:hasOrHadLanguage':'has or had language','rico:hasCreator':'has creator','rico:hasAuthor':'has author','rico:hasAddressee':'has addressee','rico:hasPublisher':'has publisher','rico:hasAccumulator':'has accumulator','rico:hasOrHadHolder':'has or had holder','rico:hasOrHadIntellectualPropertyRightsHolder':'has or had intellectual property rights holder','rico:creationDate':'creation date','rico:hasCreationDate':'has creation date','rico:publicationDate':'publication date','rico:isOrWasIncludedIn':'is or was included in','rico:isAssociatedWithEvent':'is associated with event','rico:documents':'documents','rico:isAssociatedWithPlace':'is associated with place','rico:hasOrHadDigitalInstantiation':'has or had digital instantiation','rico:hasOrHadAnalogueInstantiation':'has or had analogue instantiation','rico:isCopyOf':'is copy of','rico:recordResourceExtent':'record resource extent','rico:history':'history','rico:recordResourceSourceOfInformation':'record resource source of information','rico:conditionsOfAccess':'conditions of access','rico:conditionsOfUse':'conditions of use','rico:authenticityNote':'authenticity note','rico:integrityNote':'integrity note','rico:isOrWasConstituentOf':'is or was constituent of','rico:rankInSequence':'rank in sequence','rico:directlyFollowsInSequence':'directly follows in sequence','rico:hasOrHadInstantiation':'has or had instantiation','rico:hasCarrierType':'has carrier type','rico:hasRepresentationType':'has representation type','rico:hasProductionTechniqueType':'has production technique type','rico:productionTechnique':'production technique','rico:instantiationExtent':'instantiation extent','rico:carrierExtent':'carrier extent','rico:instantiationStructure':'instantiation structure','rico:physicalCharacteristicsNote':'physical characteristics note','rico:qualityOfRepresentationNote':'quality of representation note','rico:isOrWasDerivedFromInstantiation':'is or was derived from instantiation','rico:migratedFrom':'migrated from','rico:isOrWasComponentOf':'is or was component of','rico:hasRecordSetType':'has record set type','rico:allMembersWithCreationDate':'all members with creation date','rico:accruals':'accruals','rico:accrualsStatus':'accruals status','rico:hasOrHadAgentName':'has or had agent name','rico:hasOrHadOccupationOfType':'has or had occupation of type','rico:hasOrHadDemographicGroup':'has or had demographic group','rico:birthDate':'birth date','rico:deathDate':'death date','rico:hasBirthPlace':'has birth place','rico:hasDeathPlace':'has death place','rico:agentHasOrHadLocation':'agent has or had location','rico:isOrWasMemberOf':'is or was member of','rico:isOrWasParticipantIn':'is or was participant in','rico:performsOrPerformed':'performs or performed','rico:hasOrHadWorkRelationWith':'has or had work relation with','rico:hasFamilyAssociationWith':'has family association with','rico:isChildOf':'is child of','rico:hasOrHadSpouse':'has or had spouse','rico:hasOrHadTeacher':'has or had teacher','rico:knows':'knows','rico:hasFamilyType':'has family type','rico:beginningDate':'beginning date','rico:endDate':'end date','rico:hasOrHadLeader':'has or had leader','rico:isOrWasSubdivisionOf':'is or was subdivision of','rico:isSuccessorOf':'is successor of','rico:hasOrHadCorporateBodyType':'has or had corporate body type','rico:isOrWasUnderAuthorityOf':'is or was under authority of','rico:hasEventType':'has event type','rico:date':'date','rico:occurredAtDate':'occurred at date','rico:hasOrHadLocation':'has or had location','rico:hasOrHadParticipant':'has or had participant','rico:isOrWasSubeventOf':'is or was subevent of','rico:affectsOrAffected':'affects or affected','rico:resultsOrResultedIn':'results or resulted in','rico:followsOrFollowed':'follows or followed','rico:hasActivityType':'has activity type','rico:isOrWasPerformedBy':'is or was performed by','rico:hasOrHadPlaceName':'has or had place name','rico:hasOrHadPlaceType':'has or had place type','rico:location':'location','rico:geographicalCoordinates':'geographical coordinates','rico:isOrWasPartOf':'is or was part of','rico:expressedDate':'expressed date','rico:normalizedDateValue':'normalized date value','rico:hasDateType':'has date type','rico:dateQualifier':'date qualifier','rico:isWithin':'is within','rico:hasOrHadName':'has or had name','rico:type':'type','rico:note':'note','rico:isAssociatedWithDate':'is associated with date','rico:isRelatedTo':'is related to','rico:isEquivalentTo':'is equivalent to','rico:hasOrHadLocation':'has or had location','rico:hasOrHadOwner':'has or had owner'
 };
 const moduleCatalog=[['Collecting','Recebimento de contribuições do público','Permite simular formulários de contribuição e fluxo de avaliação.'],['Mapping','Mapas e georreferenciamento','Representa itens e locais em mapas; a cartilha usa rico:geographicalCoordinates.'],['Timeline','Linha do tempo','Organiza itens por propriedades de data configuradas no site.'],['ValueSuggest','Sugestões de valores','Apoia a seleção de valores controlados nos campos.'],['CustomVocab','Vocabulários personalizados','Gerencia listas de termos controlados.'],['CSV Import','Importação de planilhas','Simula mapeamento de colunas para propriedades do Omeka S.'],['IIIF Server','Apresentação de imagens','Módulo complementar para imagens compatíveis com IIIF.'],['LOA / GraphDB','Conexões RDF','Simulação conceitual da exportação RDF e consulta de relações.']];
+
+// Propriedades RiC-O que representam relações entre recursos (não valores textuais).
+const relationTargets={
+'rico:hasCreator':['Person','Group / Family','CorporateBody'],
+'rico:hasAuthor':['Person','Group / Family','CorporateBody'],
+'rico:hasAddressee':['Person','Group / Family','CorporateBody'],
+'rico:hasPublisher':['Person','Group / Family','CorporateBody'],
+'rico:hasAccumulator':['Person','Group / Family','CorporateBody'],
+'rico:hasOrHadHolder':['Person','Group / Family','CorporateBody'],
+'rico:hasOrHadIntellectualPropertyRightsHolder':['Person','Group / Family','CorporateBody'],
+'rico:isOrWasIncludedIn':['RecordSet'],
+'rico:isAssociatedWithEvent':['Event'],
+'rico:documents':['Person','Group / Family','CorporateBody','Event','Activity','Place','Concept / Thing'],
+'rico:isAssociatedWithPlace':['Place'],
+'rico:hasOrHadDigitalInstantiation':['Instantiation'],
+'rico:hasOrHadAnalogueInstantiation':['Instantiation'],
+'rico:isCopyOf':['Record','RecordPart'],
+'rico:isOrWasConstituentOf':['Record','RecordPart','RecordSet'],
+'rico:directlyFollowsInSequence':['RecordPart'],
+'rico:hasOrHadInstantiation':['Instantiation'],
+'rico:isOrWasDerivedFromInstantiation':['Instantiation'],
+'rico:isOrWasComponentOf':['Record','RecordPart','RecordSet'],
+'rico:hasOrHadSubject':['Concept / Thing'],
+'rico:hasOrHadMainSubject':['Concept / Thing'],
+'rico:hasContentWhichRepresents':['Person','Group / Family','CorporateBody','Event','Place','Concept / Thing'],
+'rico:hasBirthPlace':['Place'],
+'rico:hasDeathPlace':['Place'],
+'rico:agentHasOrHadLocation':['Place'],
+'rico:isOrWasMemberOf':['Group / Family','CorporateBody'],
+'rico:isOrWasParticipantIn':['Event','Activity'],
+'rico:performsOrPerformed':['Activity'],
+'rico:hasOrHadWorkRelationWith':['Person','Group / Family','CorporateBody'],
+'rico:hasFamilyAssociationWith':['Person','Group / Family'],
+'rico:isChildOf':['Person'],
+'rico:hasOrHadSpouse':['Person'],
+'rico:hasOrHadTeacher':['Person'],
+'rico:knows':['Person'],
+'rico:hasOrHadLeader':['Person'],
+'rico:isOrWasSubdivisionOf':['Group / Family','CorporateBody','Place'],
+'rico:isSuccessorOf':['Group / Family','CorporateBody'],
+'rico:isOrWasUnderAuthorityOf':['Group / Family','CorporateBody'],
+'rico:hasOrHadLocation':['Place'],
+'rico:hasOrHadParticipant':['Person','Group / Family','CorporateBody'],
+'rico:isOrWasSubeventOf':['Event'],
+'rico:affectsOrAffected':['Person','Group / Family','CorporateBody','Record','RecordPart','Place'],
+'rico:resultsOrResultedIn':['Record','RecordPart','Event','Activity'],
+'rico:followsOrFollowed':['Event','Activity','Record','RecordPart'],
+'rico:isOrWasPerformedBy':['Person','Group / Family','CorporateBody'],
+'rico:isOrWasPartOf':['Place','Concept / Thing','RecordSet'],
+'rico:isWithin':['Date'],
+'rico:isAssociatedWithDate':['Date'],
+'rico:isRelatedTo':['Person','Group / Family','CorporateBody','Event','Activity','Place','Date','Record','RecordPart','RecordSet','Instantiation','Concept / Thing'],
+'rico:isEquivalentTo':['Concept / Thing'],
+'rico:hasOrHadOwner':['Person','Group / Family','CorporateBody']
+};
+const relationClasses={'Record':'rico:Record','RecordPart':'rico:RecordPart','Instantiation':'rico:Instantiation','RecordSet':'rico:RecordSet','Person':'rico:Person','Group / Family':'rico:Group','CorporateBody':'rico:CorporateBody','Event':'rico:Event','Activity':'rico:Activity','Place':'rico:Place','Date':'rico:Date','Concept / Thing':'rico:Concept'};
+function getRelationList(value){if(Array.isArray(value))return value;try{const v=JSON.parse(value||'[]');return Array.isArray(v)?v:[]}catch{return []}}
+function relationField(property,value=''){
+ const selected=getRelationList(value),targets=relationTargets[property]||[];
+ const pills=selected.map(x=>'<span class="relation-chip">'+esc(x.title)+' <small>'+esc(x.cls)+'</small></span>').join('');
+ return '<div class="field relation-field" data-relation-field="'+property+'"><label>'+esc(propLabels[property]||property)+' <code>'+property+'</code></label><input type="hidden" name="'+property+'" value="'+esc(JSON.stringify(selected))+'"><div class="relation-selected">'+(pills||'<small class="relation-empty">Nenhum recurso relacionado.</small>')+'</div><button type="button" class="btn relation-add" data-relation-add="'+property+'"><span aria-hidden="true">＋</span> Relacionar recurso</button><div class="relation-picker" hidden><input type="search" class="relation-search" placeholder="Buscar recurso cadastrado..."><div class="relation-options"></div><small>Classes aceitas: '+targets.map(esc).join(', ')+'</small></div></div>';
+}
+function refreshRelationField(box,property){
+ const hidden=box.querySelector('input[type=hidden]'),search=box.querySelector('.relation-search'),options=box.querySelector('.relation-options');
+ const targets=relationTargets[property]||[],selected=getRelationList(hidden.value);
+ const q=(search.value||'').trim().toLocaleLowerCase('pt-BR');
+ const candidates=db.items.filter(item=>targets.includes(item.template)&&((item.title||'').toLocaleLowerCase('pt-BR').includes(q)||(item.identifier||'').toLocaleLowerCase('pt-BR').includes(q)));
+ options.innerHTML=candidates.length?candidates.map(item=>'<label class="relation-option"><input type="checkbox" data-relation-id="'+item.id+'" '+(selected.some(x=>String(x.id)===String(item.id))?'checked':'')+'><span><b>'+esc(item.title)+'</b><small>'+esc(item.template)+' · '+esc(item.identifier||'sem identificador')+'</small></span></label>').join(''):'<p class="relation-empty">Nenhum recurso compatível encontrado. Cadastre primeiro o recurso em Itens.</p>';
+}
+function bindRelationFields(root){
+ root.querySelectorAll('[data-relation-field]').forEach(box=>{
+  const property=box.dataset.relationField,hidden=box.querySelector('input[type=hidden]'),search=box.querySelector('.relation-search');
+  box.querySelector('[data-relation-add]').onclick=()=>{const picker=box.querySelector('.relation-picker');picker.hidden=!picker.hidden;if(!picker.hidden)refreshRelationField(box,property)};
+  search.oninput=()=>refreshRelationField(box,property);
+  box.querySelector('.relation-options').onchange=e=>{
+   const cb=e.target.closest('[data-relation-id]');if(!cb)return;
+   const item=db.items.find(x=>String(x.id)===String(cb.dataset.relationId));if(!item)return;
+   let list=getRelationList(hidden.value);
+   list=cb.checked?[...list.filter(x=>String(x.id)!==String(item.id)),{id:item.id,title:item.title,template:item.template,cls:item.cls}]:list.filter(x=>String(x.id)!==String(item.id));
+   hidden.value=JSON.stringify(list);
+   box.querySelector('.relation-selected').innerHTML=list.length?list.map(x=>'<span class="relation-chip">'+esc(x.title)+' <small>'+esc(x.template)+'</small> <button type="button" data-relation-remove="'+x.id+'" aria-label="Remover relação">×</button></span>').join(''):'<small class="relation-empty">Nenhum recurso relacionado.</small>';
+   box.querySelectorAll('[data-relation-remove]').forEach(btn=>btn.onclick=()=>{const next=getRelationList(hidden.value).filter(x=>String(x.id)!==String(btn.dataset.relationRemove));hidden.value=JSON.stringify(next);btn.closest('.relation-chip').remove();if(!next.length)box.querySelector('.relation-selected').innerHTML='<small class="relation-empty">Nenhum recurso relacionado.</small>'});
+  };
+ });
+}
+
 const defaults=()=>({items:[],media:[],sets:[{id:1,title:'Estácio 100 Anos',description:'Conjunto de itens de publicação do projeto.'}],templates:templates.map(t=>({...t})),vocabularies:vocabNames.map((name,i)=>({id:i+1,name,terms:[]})),sites:[{id:1,title:'Memorável Samba · Treinamento',slug:'memoravel-samba-treinamento',theme:'Default',pages:['Início','Explorar acervo','Documentos','Pessoas e instituições','Eventos e histórias','Linha do tempo','Mapa','Conexões','Sobre o projeto']}],users:[{id:1,name:'Administrador de treinamento',email:'admin@treinamento.local',role:'Global Admin',active:true}],modules:moduleCatalog.map(m=>({name:m[0],description:m[1],detail:m[2],installed:['Collecting','Mapping','Timeline','ValueSuggest','CustomVocab','CSV Import','LOA / GraphDB'].includes(m[0])})),jobs:[],assets:[],exerciseDone:[]});
 let db=load(),page='items',editing=null,searchTerm='';
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}'),base=defaults(),merged={...base,...saved};if((saved.schemaVersion||0)<2){merged.templates=base.templates;merged.schemaVersion=2;}return merged}catch(e){return {...defaults(),schemaVersion:2}}}
@@ -67,14 +153,15 @@ if(isItem){
   $('#dynamicFields').innerHTML=(selected.fields||[]).map(p=>{
    const level=(selected.required||[]).includes(p)?'Obrigatório':(selected.recommended||[]).includes(p)?'Recomendado':'Opcional';
    const label=(propLabels[p]||p)+' <code>'+p+'</code> <span class="tag '+(level==='Obrigatório'?'red':level==='Recomendado'?'gold':'')+'">'+level+'</span>';
-   return field(label,p,values[p]||'',{required:(selected.required||[]).includes(p),wide:['rico:scopeAndContent','rico:history','rico:generalDescription','rico:structure','rico:integrityNote','rico:authenticityNote'].includes(p)});
+   return relationTargets[p]?relationField(p,values[p]||''):field(label,p,values[p]||'',{required:(selected.required||[]).includes(p),wide:['rico:scopeAndContent','rico:history','rico:generalDescription','rico:structure','rico:integrityNote','rico:authenticityNote'].includes(p)});
   }).join('');
+  bindRelationFields($('#dynamicFields'));
  };
  templateSelect.addEventListener('change',refreshResourceFields);
  refreshResourceFields();
 }
 $('#editForm').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.currentTarget),id=obj.id||uid();
-if(isItem){const name=f.get('template'),t=db.templates.find(x=>x.name===name)||db.templates[0],values={};t.fields.forEach(p=>values[p]=String(f.get(p)||'').trim());const missing=t.required.filter(p=>!values[p]);if(missing.length){alert('Preencha os campos obrigatórios deste Resource Template: '+missing.join(', '));return;}const selectedFiles=[...($('#itemMediaFiles')?.files||[])];const mediaIds=[...(obj.media||[])];for(const file of selectedFiles){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){alert('Formato não aceito: '+file.name);return}if(file.size>10*1024*1024){alert('O arquivo '+file.name+' ultrapassa o limite de 10 MB.');return}}try{for(const file of selectedFiles){const mediaId=uid();const meta={id:mediaId,name:file.name,type:file.type,size:file.size,itemId:id,itemTitle:values['rico:title']||values['rico:name']||name,created:today()};await storeMediaFile(file,meta);db.media.push(meta);mediaIds.push(mediaId)}}catch(err){alert('Não foi possível armazenar a mídia neste navegador. Verifique o espaço disponível.');return}const displayTitle=values['rico:title']||values['rico:name']||values['rico:expressedDate']||name;const v={id,title:displayTitle,identifier:values['rico:identifier']||'',template:name,cls:t.cls,visibility:f.get('visibility'),values,media:mediaIds,created:obj.created||today()};upsert('items',v)}
+if(isItem){const name=f.get('template'),t=db.templates.find(x=>x.name===name)||db.templates[0],values={};t.fields.forEach(p=>values[p]=relationTargets[p]?getRelationList(f.get(p)):String(f.get(p)||'').trim());const missing=t.required.filter(p=>Array.isArray(values[p])?!values[p].length:!values[p]);if(missing.length){alert('Preencha os campos obrigatórios deste Resource Template: '+missing.join(', '));return;}const selectedFiles=[...($('#itemMediaFiles')?.files||[])];const mediaIds=[...(obj.media||[])];for(const file of selectedFiles){if(!['image/jpeg','image/png','image/webp','application/pdf'].includes(file.type)){alert('Formato não aceito: '+file.name);return}if(file.size>10*1024*1024){alert('O arquivo '+file.name+' ultrapassa o limite de 10 MB.');return}}try{for(const file of selectedFiles){const mediaId=uid();const meta={id:mediaId,name:file.name,type:file.type,size:file.size,itemId:id,itemTitle:values['rico:title']||values['rico:name']||name,created:today()};await storeMediaFile(file,meta);db.media.push(meta);mediaIds.push(mediaId)}}catch(err){alert('Não foi possível armazenar a mídia neste navegador. Verifique o espaço disponível.');return}const displayTitle=values['rico:title']||values['rico:name']||values['rico:expressedDate']||name;const v={id,title:displayTitle,identifier:values['rico:identifier']||'',template:name,cls:t.cls,visibility:f.get('visibility'),values,media:mediaIds,created:obj.created||today()};upsert('items',v)}
 if(isTemplate){const v={id,name:f.get('name'),cls:f.get('cls'),fields:[...e.currentTarget.querySelectorAll('[name=props]:checked')].map(x=>x.value),required:obj.required||[]};upsert('templates',v)}
 if(isSet)upsert('sets',{id,title:f.get('title'),description:f.get('description')});
 if(isSite)upsert('sites',{...obj,id,title:f.get('title'),slug:f.get('slug'),theme:f.get('theme'),pages:obj.pages||['Início']});
