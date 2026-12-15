@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<rect width="512" height="512" rx="112" fill="#fff"/>
+<g fill="#382078">
+<circle cx="256" cy="52" r="25"/><circle cx="256" cy="460" r="25"/>
+<circle cx="52" cy="256" r="25"/><circle cx="460" cy="256" r="25"/>
+<circle cx="112" cy="112" r="24"/><circle cx="400" cy="112" r="24"/>
+<circle cx="112" cy="400" r="24"/><circle cx="400" cy="400" r="24"/>
+<circle cx="256" cy="145" r="17"/><circle cx="256" cy="367" r="17"/>
+<circle cx="145" cy="256" r="17"/><circle cx="367" cy="256" r="17"/>
+<circle cx="178" cy="178" r="15"/><circle cx="334" cy="178" r="15"/>
+<circle cx="178" cy="334" r="15"/><circle cx="334" cy="334" r="15"/>
+</g>
+<g fill="#e52d35">
+<circle cx="256" cy="256" r="43"/>
+<circle cx="256" cy="91" r="32"/><circle cx="256" cy="421" r="32"/>
+<circle cx="91" cy="256" r="32"/><circle cx="421" cy="256" r="32"/>
+<circle cx="139" cy="139" r="31"/><circle cx="373" cy="139" r="31"/>
+<circle cx="139" cy="373" r="31"/><circle cx="373" cy="373" r="31"/>
+</g></svg>

@@ -1,1 +1,20 @@
-{"name":"Omeka S · Ambiente de treinamento","short_name":"Omeka Treinamento","description":"Simulador didático independente do Omeka S, baseado no manual e na Cartilha LABOGAD.","lang":"pt-BR","start_url":"/","scope":"/","display":"standalone","orientation":"any","background_color":"#f4f6f7","theme_color":"#18394f","icons":[]}
+{
+  "name": "LABOGAD - Ambiente de Treinamento",
+  "short_name": "LABOGAD",
+  "description": "Ambiente de treinamento do Omeka S, orientado pela Cartilha LABOGAD.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#ffffff",
+  "theme_color": "#382078",
+  "icons": [
+    {
+      "src": "/labogad-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
