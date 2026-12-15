@@ -5,7 +5,9 @@
 <meta name="theme-color" content="#382078"><meta name="description" content="Ambiente independente de treinamento do Omeka S, orientado pelo manual do sistema e pela Cartilha LABOGAD.">
 <title>LABOGAD - Ambiente de Treinamento</title>
 <link rel="stylesheet" href="/training.css">
-<link rel="manifest" href="/manifest.webmanifest">\n<link rel="icon" type="image/svg+xml" href="/labogad-icon.svg">\n<link rel="apple-touch-icon" href="/labogad-icon.svg">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="/labogad-icon.svg">
+<link rel="apple-touch-icon" href="/labogad-icon.svg">
 </head>
 <body>
 <div id="app" class="app">
@@ -40,5 +42,15 @@
 </main>
 </div>
 <div id="modalRoot"></div>
-<script src="/training.js" defer></script>
+<script src="/training.js?v=4" defer></script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.register("/sw.js?v=4", { updateViaCache: "none" });
+      await registration.update();
+    } catch (error) { console.error("Falha ao atualizar o LABOGAD:", error); }
+  });
+}
+</script>
 </body></html>
