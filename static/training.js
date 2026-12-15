@@ -93,7 +93,7 @@ async function printItemSheet(itemId){
  const groups=[['Identificação',[['Resource template',item.template],['Resource class',item.cls],['Visibility',item.visibility],['Created',item.created]]]];
  const fields=(template.fields||[]).filter(p=>String(item.values?.[p]||'').trim()).map(p=>{
   const status=(template.required||[]).includes(p)?'Obrigatório · LABOGAD':'Não indicado como obrigatório no formulário';
-  return '<tr><td><b>'+esc(propLabels[p]||p)+'</b><small><code>'+esc(p)+'</code></small></td><td>'+esc(item.values[p]).replace(/\\n/g,'<br>')+'</td><td>'+status+'</td></tr>';
+  return '<tr><td><b>'+esc(propLabels[p]||p)+'</b><small><code>'+esc(p)+'</code></small></td><td>'+esc(item.values[p]).replaceAll('\\n','<br>')+'</td><td>'+status+'</td></tr>';
  }).join('');
  let media='';
  for(const mid of (item.media||[])){
