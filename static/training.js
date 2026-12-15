@@ -92,7 +92,7 @@ async function printItemSheet(itemId){
  const template=db.templates.find(x=>x.name===item.template)||{fields:Object.keys(item.values||{}),required:[]};
  const groups=[['Identificação',[['Resource template',item.template],['Resource class',item.cls],['Visibility',item.visibility],['Created',item.created]]]];
  const fields=(template.fields||[]).filter(p=>String(item.values?.[p]||'').trim()).map(p=>{
-  const status=(template.required||[]).includes(p)?'Obrigatório · LABOGAD':'Não marcado como obrigatório';
+  const status=(template.required||[]).includes(p)?'Obrigatório · LABOGAD':'Não indicado como obrigatório no formulário';
   return '<tr><td><b>'+esc(propLabels[p]||p)+'</b><small><code>'+esc(p)+'</code></small></td><td>'+esc(item.values[p]).replace(/\\n/g,'<br>')+'</td><td>'+status+'</td></tr>';
  }).join('');
  let media='';
@@ -102,7 +102,7 @@ async function printItemSheet(itemId){
   let preview='';
   if(stored&&stored.type.startsWith('image/')){const url=URL.createObjectURL(stored.blob);preview='<img class="thumb" src="'+url+'" alt="'+esc(stored.name)+'">'}
   else if(stored&&stored.type==='application/pdf'){const url=URL.createObjectURL(stored.blob);preview='<a href="'+url+'">Abrir PDF anexado</a>'}
-  media+='<div class="media"><div>'+preview+'</div><div><b>'+esc(m.name||m.identifier||'Arquivo')}</b><small>'+esc(m.type||'')+' · '+formatBytes(m.size||0)+'</small></div></div>';
+  media+='<div class="media"><div>'+preview+'</div><div><b>'+esc(m.name||m.identifier||'Arquivo')</b><small>'+esc(m.type||'')+' · '+formatBytes(m.size||0)+'</small></div></div>';
  }
  const doc='<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Ficha de item - '+esc(item.title)+'</title><style>'+
  'body{font:12px Arial,sans-serif;color:#243746;margin:28px}header{display:flex;align-items:center;gap:14px;border-bottom:2px solid #382078;padding-bottom:14px;margin-bottom:18px}header img{width:54px;height:54px}h1{font-size:21px;margin:0}h2{font-size:15px;margin:22px 0 8px;color:#382078}.muted{color:#637381;font-size:10px;margin-top:5px}.meta{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}.meta div{padding:8px;border:1px solid #dce3e8}.meta b,.meta small{display:block}.meta small{color:#667785;margin-bottom:4px}table{width:100%;border-collapse:collapse}th,td{text-align:left;vertical-align:top;border:1px solid #dce3e8;padding:8px}th{background:#f2f0f8}td small{display:block;color:#667785;margin-top:4px}code{font-size:10px}.media{display:flex;gap:12px;align-items:center;border:1px solid #dce3e8;padding:9px;margin:8px 0;break-inside:avoid}.media small{display:block;color:#667785;margin-top:5px}.thumb{max-width:140px;max-height:120px;object-fit:contain}.blank{margin-top:28px;border-top:1px solid #dce3e8;padding-top:12px;color:#667785;font-size:10px}.actions{margin-bottom:16px}@media print{body{margin:12mm}.actions{display:none}a{color:inherit;text-decoration:none}tr,.media{break-inside:avoid}}'+
