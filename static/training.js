@@ -43,6 +43,20 @@ if(isUser){heading=obj.id?'Editar usuário':'Adicionar usuário';body='<div clas
 if(isVocab){heading=obj.id?'Editar vocabulário':'Novo vocabulário';body=field('Nome do vocabulário','name',obj.name||'',{required:true})+field('Termos (um por linha)','terms',(obj.terms||[]).join('\n'),{textarea:true})}
 modal('<div class="modal-head"><h2>'+heading+'</h2><button id="closeModal">×</button></div><form id="editForm">'+body+'<div class="modal-foot"><button type="button" class="btn" id="cancelModal">Cancelar</button><button class="btn primary">Salvar</button></div></form>');
 $('#closeModal').onclick=closeModal;$('#cancelModal').onclick=closeModal;
+if(isItem){
+ const templateSelect=$('#editForm [name="template"]');
+ const refreshResourceFields=()=>{
+  const selected=db.templates.find(x=>x.name===templateSelect.value)||db.templates[0];
+  const values=obj.values||{};
+  $('#dynamicFields').innerHTML=(selected.fields||[]).map(p=>{
+   const level=(selected.required||[]).includes(p)?'Obrigatório':(selected.recommended||[]).includes(p)?'Recomendado':'Opcional';
+   const label=(propLabels[p]||p)+' <code>'+p+'</code> <span class="tag '+(level==='Obrigatório'?'red':level==='Recomendado'?'gold':'')+'">'+level+'</span>';
+   return field(label,p,values[p]||'',{required:(selected.required||[]).includes(p),wide:['rico:scopeAndContent','rico:history','rico:generalDescription','rico:structure','rico:integrityNote','rico:authenticityNote'].includes(p)});
+  }).join('');
+ };
+ templateSelect.addEventListener('change',refreshResourceFields);
+ refreshResourceFields();
+}
 $('#editForm').onsubmit=e=>{e.preventDefault();const f=new FormData(e.currentTarget),id=obj.id||uid();
 if(isItem){const name=f.get('template'),t=db.templates.find(x=>x.name===name)||db.templates[0],values={};t.fields.forEach(p=>values[p]=String(f.get(p)||'').trim());const missing=t.required.filter(p=>!values[p]);if(missing.length){alert('Preencha os campos obrigatórios deste Resource Template: '+missing.join(', '));return;}const displayTitle=values['rico:title']||values['rico:name']||values['rico:expressedDate']||name;const v={id,title:displayTitle,identifier:values['rico:identifier']||'',template:name,cls:t.cls,visibility:f.get('visibility'),values,created:obj.created||today()};upsert('items',v)}
 if(isTemplate){const v={id,name:f.get('name'),cls:f.get('cls'),fields:[...e.currentTarget.querySelectorAll('[name=props]:checked')].map(x=>x.value),required:obj.required||[]};upsert('templates',v)}
