@@ -74,3 +74,20 @@ footer{font-size:8px;padding:16px 0 4px}
 
 /* PWA mobile: keep every navigation entry visible, not only the active one. */
 @media(max-width:720px){#navigation{display:grid;grid-template-columns:1fr;align-items:stretch}.sidebar #navigation .nav,#navigation .nav:not(.active){display:flex!important;visibility:visible!important;opacity:1!important}.sidebar #navigation .nav-caption{display:block!important;grid-column:1/-1}}
+
+/* Linked RiC-O resources */
+.relation-field{border:1px solid #dfe5e9;border-radius:5px;padding:10px;background:#fbfcfd}
+.relation-selected{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0}
+.relation-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #cbd8df;border-radius:4px;background:#edf3f6;color:#29495d;padding:5px 7px;font-size:10px}
+.relation-chip small{color:#718392;font-size:9px}
+.relation-chip button{border:0;background:transparent;color:#9b3e3e;font-size:16px;line-height:1;cursor:pointer;padding:0 2px}
+.relation-add{display:inline-flex;align-items:center;gap:6px;margin-top:3px}
+.relation-add span{font-size:17px;line-height:10px}
+.relation-picker{border:1px solid #d7e0e5;border-radius:5px;background:#fff;padding:9px;margin-top:9px}
+.relation-picker[hidden]{display:none}
+.relation-search{width:100%;border:1px solid #d6dfe4;border-radius:4px;padding:9px;font:11px inherit;margin-bottom:7px}
+.relation-options{display:grid;gap:4px;max-height:220px;overflow:auto}
+.relation-option{display:flex;align-items:center;gap:8px;padding:7px;border-radius:4px;background:#f6f8f9;font-size:10px;cursor:pointer}
+.relation-option span{display:grid;gap:2px}
+.relation-option small,.relation-empty{font-size:9px;color:#718392}
+.relation-picker>small{display:block;margin-top:8px;color:#718392;font-size:9px}
