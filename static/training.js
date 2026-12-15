@@ -84,7 +84,7 @@ const relationClasses={'Record':'rico:Record','RecordPart':'rico:RecordPart','In
 function getRelationList(value){if(Array.isArray(value))return value;try{const v=JSON.parse(value||'[]');return Array.isArray(v)?v:[]}catch{return []}}
 function relationField(property,value=''){
  const selected=getRelationList(value),targets=relationTargets[property]||[];
- const pills=selected.map(x=>'<span class="relation-chip">'+esc(x.title)+' <small>'+esc(x.cls)+'</small></span>').join('');
+ const pills=selected.map(x=>'<span class="relation-chip">'+esc(x.title)+' <small>'+esc(x.template||x.cls)+'</small> <button type="button" data-relation-remove="'+x.id+'" aria-label="Remover relação">×</button></span>').join('');
  return '<div class="field relation-field" data-relation-field="'+property+'"><label>'+esc(propLabels[property]||property)+' <code>'+property+'</code></label><input type="hidden" name="'+property+'" value="'+esc(JSON.stringify(selected))+'"><div class="relation-selected">'+(pills||'<small class="relation-empty">Nenhum recurso relacionado.</small>')+'</div><button type="button" class="btn relation-add" data-relation-add="'+property+'"><span aria-hidden="true">＋</span> Relacionar recurso</button><div class="relation-picker" hidden><input type="search" class="relation-search" placeholder="Buscar recurso cadastrado..."><div class="relation-options"></div><small>Classes aceitas: '+targets.map(esc).join(', ')+'</small></div></div>';
 }
 function refreshRelationField(box,property){
