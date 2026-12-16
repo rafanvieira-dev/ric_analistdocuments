@@ -98,3 +98,9 @@ footer{font-size:8px;padding:16px 0 4px}
 .app-splash strong{font-size:23px;letter-spacing:.7px;font-weight:750}
 .app-splash span{font-size:14px;color:#647184}
 .app-splash.is-hidden{opacity:0;visibility:hidden;pointer-events:none}
+
+/* Manual entry remains available alongside optional linked-resource selection. */
+.relation-field .relation-manual{width:100%;min-height:66px;resize:vertical;border:1px solid #d6dfe4;border-radius:2px;padding:9px 10px;font:11px Arial,Helvetica,sans-serif;color:#314b5e;background:#fff}
+.relation-field .relation-manual:focus{outline:2px solid #dce7ee;border-color:#8299a8}
+.relation-field>small{display:block;line-height:1.5;margin:1px 0 5px}
+.relation-field .relation-selected{margin-top:8px}
